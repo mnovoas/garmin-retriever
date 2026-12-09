@@ -42,6 +42,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from .client import GarminClient
+from . import auth
 from . import tabular
 from . import db as dbmod
 
@@ -230,6 +231,7 @@ def _save(out, payload):
 def main(argv=None):
     parser = _build_parser()
     args = parser.parse_args(argv)
+    auth.load_dotenv()  # make a project-local .env available (and authoritative)
     client = GarminClient()
     cmd = args.command
 

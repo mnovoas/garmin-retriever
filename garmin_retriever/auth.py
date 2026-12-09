@@ -26,6 +26,41 @@ KEY_FILES = [
 TIMEOUT = 30  # seconds
 
 
+def load_dotenv(path=".env"):
+    """Load KEY=VALUE pairs from a local .env file into os.environ.
+
+    Zero-dependency and intentionally small. Keys defined in the file OVERRIDE
+    any value already in the environment: a project-local .env is an explicit,
+    gitignored choice, so it should win over a stale value inherited from the
+    shell profile (otherwise `.env` would be silently shadowed). Returns the
+    list of key names that were set, or [] if the file is absent.
+
+    Supported syntax: blank lines and `#` comments are ignored; an optional
+    `export ` prefix is allowed; values may be wrapped in matching single or
+    double quotes (quotes are stripped). The secret values are never logged.
+    """
+    p = Path(path)
+    if not p.is_file():
+        return []
+    loaded = []
+    for raw in p.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        if line.startswith("export "):
+            line = line[len("export "):].lstrip()
+        key, _, value = line.partition("=")
+        key = key.strip()
+        if not key:
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ[key] = value
+        loaded.append(key)
+    return loaded
+
+
 def load_api_key():
     """Resolve the API key: env var first, then the known key files."""
     env_key = os.environ.get("GARMIN_PERSONAL_API_KEY")
