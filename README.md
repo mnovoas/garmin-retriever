@@ -29,9 +29,18 @@ This installs the `garmin-retriever` command.
 
 1. Log in to Garmin Connect on the web, open the **Personal API Key** page, and create a key (it's shown only once).
 2. Make the key available in any of these (checked in order):
-   - the `GARMIN_PERSONAL_API_KEY` environment variable (a local `.env` works — see `.env.example`),
+   - a `GARMIN_PERSONAL_API_KEY` entry in a `.env` file in the current directory,
+   - the `GARMIN_PERSONAL_API_KEY` environment variable,
    - `./connect-personal-api-key`,
    - `~/.config/garmin/connect-personal-api-key`.
+
+   The CLI reads a project-local `.env` automatically on startup, e.g.:
+
+   ```
+   GARMIN_PERSONAL_API_KEY=your-key-here
+   ```
+
+   Values from `.env` **override** any variable already set in the shell, so a committed-by-habit or stale `export` in your profile can't silently shadow the key you just put in `.env`. `.env` is gitignored — keep it that way.
 
 The key is exchanged for a short-lived bearer token automatically; the token is cached in memory and re-minted on expiry.
 
